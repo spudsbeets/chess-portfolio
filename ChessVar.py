@@ -21,6 +21,7 @@ class ChessVar:
             'g': 6,
             'h': 7,
         }
+        self._game_state = "UNFINISHED"
 
     def get_board(self):
         curr_board = \
@@ -45,13 +46,18 @@ class ChessVar:
                 curr_square_index += 1
             curr_row_index += 1
             curr_square_index = 0
-        curr_row_index = 0
         return curr_board
 
     def get_game_state(self):
-        return "UNFINISHED"
+        return self._game_state
+
+    def set_game_state(self, game_state):
+        self._game_state = game_state
 
     def make_move(self, mov_from, mov_to):
+        # Precondition checks for legal moves for any piece
+        if self.get_game_state() != 'UNFINISHED':
+            return False
         if int(mov_from[1]) > 7 or int(mov_from[1]) < 0 or mov_from[0] not in self._letter_dictionary:
             return False
         if int(mov_to[1]) > 7 or int(mov_to[1]) < 0 or mov_to[0] not in self._letter_dictionary:
@@ -60,11 +66,13 @@ class ChessVar:
             return False
         if self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] == ' ':
             return False
+
+        # Specific piece movement checks
         else:
             moving_piece = self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]]
             mov_to_space = self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]]
 
-            # If the piece is a pawn
+            # Check if moving piece is a pawn
             if moving_piece.get_letter() == 'p':
                 # If there is 0 vertical movement, return false
                 if int(mov_to[1]) - int(mov_from[1]) == 0:
@@ -85,7 +93,7 @@ class ChessVar:
                             return False
                         # Otherwise, pawn is able to move, update board and piece accordingly
                         else:
-                            moving_piece.set_max_ver_move()
+                            moving_piece.set_max_ver_move(1)
                             self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
                             self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
                             return True
@@ -98,7 +106,7 @@ class ChessVar:
                                 return False
                             # Otherwise, pawn can move, update accordingly
                             else:
-                                moving_piece.set_max_ver_move()
+                                moving_piece.set_max_ver_move(1)
                                 self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
                                 self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
                                 return True
@@ -107,7 +115,13 @@ class ChessVar:
                                 self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == -1:
                             # Check if there is a piece of the opposite color to capture, if so update accordingly
                             if mov_to_space != ' ' and mov_to_space.get_color() != moving_piece.get_color():
-                                moving_piece.set_max_ver_move()
+                                moving_piece.set_max_ver_move(1)
+                                # Check Win Condition
+                                if mov_to_space.get_letter() == "k":
+                                    if moving_piece.get_color() == "white":
+                                        self.set_game_state("WHITE_WON")
+                                    else:
+                                        self.set_game_state("BLACK_WON")
                                 self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
                                 self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
                                 return True
@@ -137,6 +151,12 @@ class ChessVar:
                                 self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == -1:
                             # Check if there is a piece to capture, if so update accordingly
                             if mov_to_space != ' ' and mov_to_space.get_color() != moving_piece.get_color():
+                                # Check win condition
+                                if mov_to_space.get_letter() == "k":
+                                    if moving_piece.get_color() == "white":
+                                        self.set_game_state("WHITE_WON")
+                                    else:
+                                        self.set_game_state("BLACK_WON")
                                 self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
                                 self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
                                 return True
@@ -144,6 +164,27 @@ class ChessVar:
                             # attempting to capture a piece of its own color.
                             else:
                                 return False
+
+            # Check if moving piece is a rook
+            elif moving_piece.get_letter() == 'r':
+                return True
+
+            # Check if moving piece is a knight
+            elif moving_piece.get_letter() == 'n':
+                return True
+
+            # Check if moving piece is a bishop
+            elif moving_piece.get_letter() == 'b':
+                return True
+
+            # Check if moving piece is a queen
+            elif moving_piece.get_letter() == 'q':
+                return True
+
+            # Check if moving piece is a king
+            else:
+                return True
+
 
 class ChessPiece:
     def __init__(self, letter, max_hor_move, max_ver_move):
@@ -157,18 +198,6 @@ class ChessPiece:
         else:
             return self._letter.upper()
 
-
-
-class Pawn(ChessPiece):
-    def __init__(self, color):
-        self._letter = 'p'
-        self._color = color
-        self._max_hor_move = 1
-        self._max_ver_move = 2
-
-    def get_color(self):
-        return self._color
-
     def get_letter(self):
         return self._letter
 
@@ -178,57 +207,63 @@ class Pawn(ChessPiece):
     def get_max_hor_move(self):
         return self._max_hor_move
 
-    def set_max_ver_move(self):
-        self._max_ver_move = 1
+    def set_max_ver_move(self, val):
+        self._max_ver_move = val
+
+
+
+class Pawn(ChessPiece):
+    def __init__(self, color):
+        self._letter = 'p'
+        self._color = color
+        self._max_hor_move = 1
+        self._max_ver_move = 2
 
 
 class Rook(ChessPiece):
     def __init__(self, color):
         self._color = color
         self._letter = 'r'
-
-    def get_color(self):
-        return self._color
+        self._max_hor_move = 7
+        self._max_ver_move = 7
 
 
 class Knight(ChessPiece):
     def __init__(self, color):
         self._color = color
         self._letter = 'n'
-
-    def get_color(self):
-        return self._color
+        self._max_hor_move = 2
+        self._max_ver_move = 2
 
 
 class Bishop(ChessPiece):
     def __init__(self, color):
         self._color = color
         self._letter = 'b'
-
-    def get_color(self):
-        return self._color
+        self._max_hor_move = 7
+        self._max_ver_move = 7
 
 
 class Queen(ChessPiece):
     def __init__(self, color):
         self._color = color
         self._letter = 'q'
-
-    def get_color(self):
-        return self._color
+        self._max_hor_move = 7
+        self._max_ver_move = 7
 
 
 class King(ChessPiece):
     def __init__(self, color):
         self._color = color
         self._letter = 'k'
-
-    def get_color(self):
-        return self._color
+        self._max_hor_move = 1
+        self._max_ver_move = 1
 
 
 
 chess_game = ChessVar()
+print(chess_game.get_game_state())
 print(chess_game.get_board())
 print(chess_game.make_move('b2', 'b4'))
 print(chess_game.get_board())
+print(chess_game.get_game_state())
