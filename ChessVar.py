@@ -1,5 +1,20 @@
 class ChessVar:
+    """
+    This class represents the creation of an initial chess match. It initializes the board with pieces
+    in their proper place, includes a dictionary which correlates letters to their proper index, and a game
+    state data member. With this class, a user can get the current state of the board and the current state
+    of the game, regarding whether victory has been achieved and by whom. Finally, the beefiest
+    method is make_move(), which determines whether a move is legal and updates the board accordingly. This class
+    is dependent on the ChessPiece class and all the inherited classes flowing from it. get_board() is also
+    specifically dependent on set_board_letter() in ChessPiece to provide a representation of the current board.
+    """
+
     def __init__(self):
+        """
+        This initializes a normal chess board setup, with a dictionary that allows indexes to correlate with
+        their respective letters for the make_move() method, and initializes the game state to "UNFINISHED".
+        """
+
         self._board = \
             [
             [Rook('white'), Knight('white'), Bishop('white'), Queen('white'), King('white'), Bishop('white'), Knight('white'), Rook('white')],
@@ -23,7 +38,16 @@ class ChessVar:
         }
         self._game_state = "UNFINISHED"
 
+        ## KEEP TRACK OF TURNS SOMEHOW!
+
     def get_board(self):
+        """
+        This method provides a representation of the current board with white pieces indicated by lowercase
+        letters and black pieces indicated by uppercase letters. It accomplishes this by looping through the
+        self._board data member and checking for color when encountering a non-empty space. Then populating
+        the curr_board array accordingly.
+        """
+
         curr_board = \
             [
             ['', '', '', '', '', '', '', ''],
@@ -49,14 +73,20 @@ class ChessVar:
         return curr_board
 
     def get_game_state(self):
+        """This provides the user with a getter for the game state."""
+
         return self._game_state
 
-    def set_game_state(self, game_state):
-        self._game_state = game_state
-
     def make_move(self, mov_from, mov_to):
+        """
+        This method determines whether a move is legal and updates the board accordingly. mov_from
+        indicates the starting position it is given, mov_to indicates the ending position that
+        the user desires for the piece. It will return True and update the board if the move is legal
+        otherwise it will return False.
+        """
+
         # Precondition checks for legal moves for any piece
-        if self.get_game_state() != 'UNFINISHED':
+        if self._game_state != 'UNFINISHED':
             return False
         if int(mov_from[1]) > 7 or int(mov_from[1]) < 0 or mov_from[0] not in self._letter_dictionary:
             return False
@@ -119,9 +149,9 @@ class ChessVar:
                                 # Check Win Condition
                                 if mov_to_space.get_letter() == "k":
                                     if moving_piece.get_color() == "white":
-                                        self.set_game_state("WHITE_WON")
+                                        self._game_state = "WHITE_WON"
                                     else:
-                                        self.set_game_state("BLACK_WON")
+                                        self._game_state = "BLACK_WON"
                                 self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
                                 self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
                                 return True
@@ -154,9 +184,9 @@ class ChessVar:
                                 # Check win condition
                                 if mov_to_space.get_letter() == "k":
                                     if moving_piece.get_color() == "white":
-                                        self.set_game_state("WHITE_WON")
+                                        self._game_state = "WHITE_WON"
                                     else:
-                                        self.set_game_state("BLACK_WON")
+                                        self._game_state = "BLACK_WON"
                                 self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
                                 self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
                                 return True
@@ -187,33 +217,63 @@ class ChessVar:
 
 
 class ChessPiece:
+    """
+    This class creates a chess piece with several initialized data members. There is a setter for the
+    get_board() method in ChessVar, getters for each data member, and a setter for max vertical movement
+    related specifically to pawns and their first move. This class on its own does not accomplish much,
+    but provides an inheritance template for commonalities of various chess pieces' specific attributes.
+    """
+
     def __init__(self, letter, max_hor_move, max_ver_move):
+        """
+        This initializes letter, max horizontal move, and max vertical move variables. This class is not
+        intended to ever be called directly, rather it is intended to provide an inheritance template
+        for other pieces.
+        """
+
         self._letter = letter
         self._max_hor_move = max_hor_move
         self._max_ver_move = max_ver_move
 
     def set_board_letter(self):
+        """
+        This method is specifically for the get_board() method in ChessVar as it provides a method
+        to replicate the board state without modifying the _board variable in ChessVar.
+        """
+
         if self._color == "white":
             return self._letter
         else:
             return self._letter.upper()
 
     def get_letter(self):
+        """This is a getter for a ChessPiece's letter data member."""
+
         return self._letter
 
     def get_max_ver_move(self):
+        """This is a getter for a ChessPiece's max_ver_move data member."""
+
         return self._max_ver_move
 
     def get_max_hor_move(self):
+        """This is a getter for a ChessPiece's max_hor_move data member."""
+
         return self._max_hor_move
 
     def set_max_ver_move(self, val):
+        """This is a setter for a ChessPiece's max_ver_move data member, specifically exists for Pawns."""
+
         self._max_ver_move = val
 
 
 
 class Pawn(ChessPiece):
+    """This class allows the user to create a Pawn object, inheriting the ChessPiece class."""
+
     def __init__(self, color):
+        """This initializes a pawn object with letter, color, max_hor_move, and max_ver_move data members."""
+
         self._letter = 'p'
         self._color = color
         self._max_hor_move = 1
@@ -221,7 +281,10 @@ class Pawn(ChessPiece):
 
 
 class Rook(ChessPiece):
+    """This class allows the user to create a Rook object, inheriting the ChessPiece class."""
+
     def __init__(self, color):
+        """This initializes a rook object with letter, color, max_hor_move, and max_ver_move data members."""
         self._color = color
         self._letter = 'r'
         self._max_hor_move = 7
@@ -229,7 +292,11 @@ class Rook(ChessPiece):
 
 
 class Knight(ChessPiece):
+    """This class allows the user to create a Knight object, inheriting the ChessPiece class."""
+
     def __init__(self, color):
+        """This initializes a knight object with letter, color, max_hor_move, and max_ver_move data members."""
+
         self._color = color
         self._letter = 'n'
         self._max_hor_move = 2
@@ -237,7 +304,11 @@ class Knight(ChessPiece):
 
 
 class Bishop(ChessPiece):
+    """This class allows the user to create a Bishop object, inheriting the ChessPiece class."""
+
     def __init__(self, color):
+        """This initializes a bishop object with letter, color, max_hor_move, and max_ver_move data members."""
+
         self._color = color
         self._letter = 'b'
         self._max_hor_move = 7
@@ -245,7 +316,11 @@ class Bishop(ChessPiece):
 
 
 class Queen(ChessPiece):
+    """This class allows the user to create a Queen object, inheriting the ChessPiece class."""
+
     def __init__(self, color):
+        """This initializes a queen object with letter, color, max_hor_move, and max_ver_move data members."""
+
         self._color = color
         self._letter = 'q'
         self._max_hor_move = 7
@@ -253,7 +328,11 @@ class Queen(ChessPiece):
 
 
 class King(ChessPiece):
+    """This class allows the user to create a King object, inheriting the ChessPiece class."""
+
     def __init__(self, color):
+        """This initializes a king object with letter, color, max_hor_move, and max_ver_move data members."""
+
         self._color = color
         self._letter = 'k'
         self._max_hor_move = 1
