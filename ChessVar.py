@@ -37,8 +37,7 @@ class ChessVar:
             'h': 7,
         }
         self._game_state = "UNFINISHED"
-
-        ## KEEP TRACK OF TURNS SOMEHOW!
+        self._white_turn = False
 
     def get_board(self):
         """
@@ -85,6 +84,9 @@ class ChessVar:
         otherwise it will return False.
         """
 
+        moving_piece = self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]]
+        mov_to_space = self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]]
+
         # Precondition checks for legal moves for any piece
         if self._game_state != 'UNFINISHED':
             return False
@@ -96,104 +98,90 @@ class ChessVar:
             return False
         if self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] == ' ':
             return False
+        if moving_piece.get_color() == 'white' and not self._white_turn:
+            return False
+        if moving_piece.get_color() == 'black' and self._white_turn:
+            return False
 
         # Specific piece movement checks
         else:
-            moving_piece = self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]]
-            mov_to_space = self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]]
-
             # Check if moving piece is a pawn
             if moving_piece.get_letter() == 'p':
                 # If there is 0 vertical movement, return false
                 if int(mov_to[1]) - int(mov_from[1]) == 0:
                     return False
-                # If the pawn has not yet moved (able to move 2)
-                elif moving_piece.get_max_ver_move() == 2:
-                    # If the pawn is trying to move more than 2 vertical spaces
-                    if int(mov_to[1]) - int(mov_from[1]) > moving_piece.get_max_ver_move():
+                # If the pawn is trying to move more than maximum allowed vertical spaces
+                if int(mov_to[1]) - int(mov_from[1]) > moving_piece.get_max_ver_move() or \
+                        int(mov_to[1]) - int(mov_from[1]) < -moving_piece.get_max_ver_move():
+                    return False
+                # If the pawn is moving exactly 2 vertical spaces
+                if int(mov_to[1]) - int(mov_from[1]) == 2 or int(mov_to[1]) - int(mov_from[1]) == -2:
+                    # If the pawn is trying to move horizontally on 2-space move or trying to occupy occupied space return false
+                    if self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] != 0 or \
+                            mov_to_space != ' ':
                         return False
-                    # If the pawn is moving exactly 2 vertical spaces
-                    if int(mov_to[1]) - int(mov_from[1]) == 2:
-                        # If the pawn is trying to move horizontally on 2-space move or trying to occupy occupied space return false
-                        if self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] != 0 or \
-                                mov_to_space != ' ':
-                            return False
-                        # If the intermediate space is occupied, return false
-                        if self._board[int(mov_to[1]) - 2][self._letter_dictionary[mov_to[0]]] != ' ':
-                            return False
-                        # Otherwise, pawn is able to move, update board and piece accordingly
-                        else:
+                    # If the intermediate space is occupied (white), return false
+                    if self._board[int(mov_to[1]) - 2][self._letter_dictionary[mov_to[0]]] != ' ' and \
+                            moving_piece.get_color() == 'white':
+                        return False
+                    # If the intermediate space is occupied (black), return false
+                    if self._board[int(mov_to[1])][self._letter_dictionary[mov_to[0]]] != ' ' and \
+                            moving_piece.get_color() == 'black':
+                        return False
+                    # Check if pawn is tyring to move backwards based on color
+                    if int(mov_to[1]) - int(mov_from[1]) == 2 and moving_piece.get_color() == 'black':
+                        return False
+                    if int(mov_to[1]) - int(mov_from[1]) == -2 and moving_piece.get_color() == 'white':
+                        return False
+                    # Otherwise, pawn is able to move, update board and piece accordingly
+                    else:
+                        if moving_piece.get_max_ver_move() == 2:
                             moving_piece.set_max_ver_move(1)
+                        self._white_turn = not self._white_turn
+                        self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
+                        self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
+                        return True
+                # If the pawn is trying to move exactly one vertical space
+                if int(mov_to[1]) - int(mov_from[1]) == 1 or int(mov_to[1]) - int(mov_from[1]) == -1:
+                    # Check if pawn is trying to move backwards based on color
+                    if int(mov_to[1]) - int(mov_from[1]) == 1 and moving_piece.get_color() == 'black':
+                        return False
+                    if int(mov_to[1]) - int(mov_from[1]) == -1 and moving_piece.get_color() == 'white':
+                        return False
+                    # If the pawn is not moving horizontally at all
+                    if self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == 0:
+                        # If the destination space is already occupied, return false
+                        if mov_to_space != ' ':
+                            return False
+                        # Otherwise, pawn can move, update accordingly
+                        else:
+                            if moving_piece.get_max_ver_move() == 2:
+                                moving_piece.set_max_ver_move(1)
+                            self._white_turn = not self._white_turn
                             self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
                             self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
                             return True
-                    # If the pawn is trying to move exactly one vertical space
-                    if int(mov_to[1]) - int(mov_from[1]) == 1:
-                        # If the pawn is not moving horizontally at all
-                        if self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == 0:
-                            # If the destination space is already occupied, return false
-                            if mov_to_space != ' ':
-                                return False
-                            # Otherwise, pawn can move, update accordingly
-                            else:
+                    # If pawn is attempting a legal horizontal move
+                    if self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == 1 or \
+                            self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == -1:
+                        # Check if there is a piece of the opposite color to capture, if so update accordingly
+                        if mov_to_space != ' ' and mov_to_space.get_color() != moving_piece.get_color():
+                            if moving_piece.get_max_ver_move() == 2:
                                 moving_piece.set_max_ver_move(1)
-                                self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
-                                self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
-                                return True
-                        # If pawn is attempting a legal horizontal move
-                        if self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == 1 or \
-                                self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == -1:
-                            # Check if there is a piece of the opposite color to capture, if so update accordingly
-                            if mov_to_space != ' ' and mov_to_space.get_color() != moving_piece.get_color():
-                                moving_piece.set_max_ver_move(1)
-                                # Check Win Condition
-                                if mov_to_space.get_letter() == "k":
-                                    if moving_piece.get_color() == "white":
-                                        self._game_state = "WHITE_WON"
-                                    else:
-                                        self._game_state = "BLACK_WON"
-                                self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
-                                self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
-                                return True
-                            # Return false if space is empty, the pawn is attempting to move too far horizontally, or
-                            # attempting to capture a piece of its own color
-                            else:
-                                return False
-                # If the pawn has already moved
-                else:
-                    # If the pawn is attempting to move more than 1 vertical space return false
-                    if int(mov_to[1]) - int(mov_from[1]) > moving_piece.get_max_ver_move():
-                        return False
-                    # If the pawn is attempting to move 1 vertical space
-                    else:
-                        # If the pawn is not moving horizontally at all
-                        if self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == 0:
-                            # If the destination space is already occupied, return false
-                            if mov_to_space != ' ':
-                                return False
-                            # Otherwise, pawn can move, update accordingly
-                            else:
-                                self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
-                                self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
-                                return True
-                        # If pawn is attempting a horizontal move
-                        if self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == 1 or \
-                                self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == -1:
-                            # Check if there is a piece to capture, if so update accordingly
-                            if mov_to_space != ' ' and mov_to_space.get_color() != moving_piece.get_color():
-                                # Check win condition
-                                if mov_to_space.get_letter() == "k":
-                                    if moving_piece.get_color() == "white":
-                                        self._game_state = "WHITE_WON"
-                                    else:
-                                        self._game_state = "BLACK_WON"
-                                self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
-                                self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
-                                return True
-                            # Return false if space is empty or pawn is attempting to move too far horizontally, or
-                            # attempting to capture a piece of its own color.
-                            else:
-                                return False
+                            self._white_turn = not self._white_turn
+                            # Check Win Condition
+                            if mov_to_space.get_letter() == "k":
+                                if moving_piece.get_color() == "white":
+                                    self._game_state = "WHITE_WON"
+                                else:
+                                    self._game_state = "BLACK_WON"
+                            self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
+                            self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
+                            return True
+                        # Return false if space is empty, the pawn is attempting to move too far horizontally, or
+                        # attempting to capture a piece of its own color
+                        else:
+                            return False
 
             # Check if moving piece is a rook
             elif moving_piece.get_letter() == 'r':
@@ -250,6 +238,11 @@ class ChessPiece:
         """This is a getter for a ChessPiece's letter data member."""
 
         return self._letter
+
+    def get_color(self):
+        """This is a getter for a ChessPiece's color data member."""
+
+        return self._color
 
     def get_max_ver_move(self):
         """This is a getter for a ChessPiece's max_ver_move data member."""
@@ -341,8 +334,6 @@ class King(ChessPiece):
 
 
 chess_game = ChessVar()
-print(chess_game.get_game_state())
 print(chess_game.get_board())
-print(chess_game.make_move('b2', 'b4'))
+print(chess_game.make_move('c7', 'c5'))
 print(chess_game.get_board())
-print(chess_game.get_game_state())
