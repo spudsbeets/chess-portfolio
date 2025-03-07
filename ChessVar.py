@@ -19,7 +19,7 @@ class ChessVar:
             [
             [Rook('white'), Knight('white'), Bishop('white'), Queen('white'), King('white'), Bishop('white'), Knight('white'), Rook('white')],
             [Pawn('white'), Pawn('white'), Pawn('white'), Pawn('white'), Pawn('white'), Pawn('white'), Pawn('white'), Pawn('white')],
-            [' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '],
+            [' ', ' ', ' ', ' ', ' ', ' ', ' ', Rook('white')],
             [' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '],
             [' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '],
             [' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '],
@@ -37,7 +37,7 @@ class ChessVar:
             'h': 7,
         }
         self._game_state = "UNFINISHED"
-        self._white_turn = False
+        self._white_turn = True
 
     def get_board(self):
         """
@@ -96,7 +96,7 @@ class ChessVar:
             return False
         if mov_from == mov_to:
             return False
-        if self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] == ' ':
+        if moving_piece == ' ':
             return False
         if moving_piece.get_color() == 'white' and not self._white_turn:
             return False
@@ -185,7 +185,44 @@ class ChessVar:
 
             # Check if moving piece is a rook
             elif moving_piece.get_letter() == 'r':
-                return True
+                # If the rook is attempting any kind of diagonal movement return False
+                if mov_to[1] != mov_from[1] and mov_to[0] != mov_from[0]:
+                    return False
+                # If the rook is attempting to capture a piece of its own color
+                elif mov_to_space != ' ' and mov_to_space.get_color() == moving_piece.get_color():
+                    return False
+                # If the rook is attempting horizontal movement without vertical movement
+                elif mov_to[1] == mov_from[1]:
+                    # If rook is moving left
+                    if self._letter_dictionary[mov_to[0]] < self._letter_dictionary[mov_from[0]]:
+                        # Check to see if any intermediate spaces are occupied, if so return False
+                        for index in range(self._letter_dictionary[mov_from[0]] - 1, self._letter_dictionary[mov_to[0]], -1):
+                            if self._board[int(mov_to[1]) - 1][index] != ' ':
+                                return False
+                        # If no intermediate spaces are occupied, movement is legal, update accordingly
+                        self._white_turn = not self._white_turn
+                        # If rook is occupying an empty space
+                        if mov_to_space == ' ':
+                            self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
+                            self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
+                            return True
+                        # If rook is occupying an enemy space
+                        else:
+                            # Check for win conditions
+                            if mov_to_space.get_letter() == "k":
+                                if moving_piece.get_color() == "white":
+                                    self._game_state = "WHITE_WON"
+                                else:
+                                    self._game_state = "BLACK_WON"
+                            self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
+                            self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
+                            return True
+                    # If rook is moving right
+                    else:
+                        return True
+                # If the rook is attempting vertical movement without horizontal movement
+                else:
+                    return True
 
             # Check if moving piece is a knight
             elif moving_piece.get_letter() == 'n':
@@ -335,5 +372,5 @@ class King(ChessPiece):
 
 chess_game = ChessVar()
 print(chess_game.get_board())
-print(chess_game.make_move('c7', 'c5'))
+print(chess_game.make_move('h3', 'f3'))
 print(chess_game.get_board())
