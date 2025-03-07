@@ -19,7 +19,7 @@ class ChessVar:
             [
             [Rook('white'), Knight('white'), Bishop('white'), Queen('white'), King('white'), Bishop('white'), Knight('white'), Rook('white')],
             [Pawn('white'), Pawn('white'), Pawn('white'), Pawn('white'), Pawn('white'), Pawn('white'), Pawn('white'), Pawn('white')],
-            [' ', ' ', ' ', ' ', ' ', ' ', ' ', Rook('white')],
+            [' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '],
             [' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '],
             [' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '],
             [' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '],
@@ -76,6 +76,12 @@ class ChessVar:
 
         return self._game_state
 
+    def execute_move(self, from_space, to_space, piece, board):
+        board[int(to_space[1]) - 1][self._letter_dictionary[to_space[0]]] = piece
+        board[int(from_space[1]) - 1][self._letter_dictionary[from_space[0]]] = ' '
+        return True
+
+
     def make_move(self, mov_from, mov_to):
         """
         This method determines whether a move is legal and updates the board accordingly. mov_from
@@ -90,9 +96,9 @@ class ChessVar:
         # Precondition checks for legal moves for any piece
         if self._game_state != 'UNFINISHED':
             return False
-        if int(mov_from[1]) > 7 or int(mov_from[1]) < 0 or mov_from[0] not in self._letter_dictionary:
+        if int(mov_from[1]) > 8 or int(mov_from[1]) < 1 or mov_from[0] not in self._letter_dictionary:
             return False
-        if int(mov_to[1]) > 7 or int(mov_to[1]) < 0 or mov_to[0] not in self._letter_dictionary:
+        if int(mov_to[1]) > 8 or int(mov_to[1]) < 1 or mov_to[0] not in self._letter_dictionary:
             return False
         if mov_from == mov_to:
             return False
@@ -138,9 +144,7 @@ class ChessVar:
                         if moving_piece.get_max_ver_move() == 2:
                             moving_piece.set_max_ver_move(1)
                         self._white_turn = not self._white_turn
-                        self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
-                        self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
-                        return True
+                        return self.execute_move(mov_from, mov_to, moving_piece, self._board)
                 # If the pawn is trying to move exactly one vertical space
                 if int(mov_to[1]) - int(mov_from[1]) == 1 or int(mov_to[1]) - int(mov_from[1]) == -1:
                     # Check if pawn is trying to move backwards based on color
@@ -158,9 +162,7 @@ class ChessVar:
                             if moving_piece.get_max_ver_move() == 2:
                                 moving_piece.set_max_ver_move(1)
                             self._white_turn = not self._white_turn
-                            self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
-                            self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
-                            return True
+                            return self.execute_move(mov_from, mov_to, moving_piece, self._board)
                     # If pawn is attempting a legal horizontal move
                     if self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == 1 or \
                             self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == -1:
@@ -168,16 +170,14 @@ class ChessVar:
                         if mov_to_space != ' ' and mov_to_space.get_color() != moving_piece.get_color():
                             if moving_piece.get_max_ver_move() == 2:
                                 moving_piece.set_max_ver_move(1)
-                            self._white_turn = not self._white_turn
                             # Check Win Condition
                             if mov_to_space.get_letter() == "k":
                                 if moving_piece.get_color() == "white":
                                     self._game_state = "WHITE_WON"
                                 else:
                                     self._game_state = "BLACK_WON"
-                            self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
-                            self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
-                            return True
+                            self._white_turn = not self._white_turn
+                            return self.execute_move(mov_from, mov_to, moving_piece, self._board)
                         # Return false if space is empty, the pawn is attempting to move too far horizontally, or
                         # attempting to capture a piece of its own color
                         else:
@@ -194,39 +194,95 @@ class ChessVar:
                 # If the rook is attempting horizontal movement without vertical movement
                 elif mov_to[1] == mov_from[1]:
                     # If rook is moving left
+                    second_range = self._letter_dictionary[mov_to[0]]
+                    stable_index = int(mov_to[1]) - 1
                     if self._letter_dictionary[mov_to[0]] < self._letter_dictionary[mov_from[0]]:
-                        # Check to see if any intermediate spaces are occupied, if so return False
-                        for index in range(self._letter_dictionary[mov_from[0]] - 1, self._letter_dictionary[mov_to[0]], -1):
-                            if self._board[int(mov_to[1]) - 1][index] != ' ':
-                                return False
-                        # If no intermediate spaces are occupied, movement is legal, update accordingly
-                        self._white_turn = not self._white_turn
-                        # If rook is occupying an empty space
-                        if mov_to_space == ' ':
-                            self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
-                            self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
-                            return True
-                        # If rook is occupying an enemy space
-                        else:
-                            # Check for win conditions
-                            if mov_to_space.get_letter() == "k":
-                                if moving_piece.get_color() == "white":
-                                    self._game_state = "WHITE_WON"
-                                else:
-                                    self._game_state = "BLACK_WON"
-                            self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]] = moving_piece
-                            self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]] = ' '
-                            return True
+                        first_range = self._letter_dictionary[mov_from[0]] - 1
+                        back_or_forward = -1
                     # If rook is moving right
                     else:
-                        return True
+                        first_range = self._letter_dictionary[mov_from[0]] + 1
+                        back_or_forward = 1
+                    # Check to see if any intermediate spaces are occupied, if so return False
+                    for index in range(first_range, second_range, back_or_forward):
+                        if self._board[stable_index][index] != ' ':
+                            return False
                 # If the rook is attempting vertical movement without horizontal movement
                 else:
-                    return True
+                    second_range = int(mov_to[1]) - 1
+                    stable_index = self._letter_dictionary[mov_to[0]]
+                    # If the rook is attempting to move forward
+                    if int(mov_from[1]) < int(mov_to[1]):
+                        first_range = int(mov_from[1])
+                        back_or_forward = 1
+                    # If the rook is attempting to move backwards
+                    else:
+                        first_range = int(mov_from[1]) - 2
+                        back_or_forward = -1
+                    for index in range(first_range, second_range, back_or_forward):
+                        if self._board[index][stable_index] != ' ':
+                            return False
+                    # If no intermediate spaces are occupied, movement is legal, update accordingly
+                    # If rook is occupying an empty space
+                if mov_to_space != ' ':
+                    # Check for win conditions
+                    if mov_to_space.get_letter() == "k":
+                        if moving_piece.get_color() == "white":
+                            self._game_state = "WHITE_WON"
+                        else:
+                            self._game_state = "BLACK_WON"
+                self._white_turn = not self._white_turn
+                return self.execute_move(mov_from, mov_to, moving_piece, self._board)
 
             # Check if moving piece is a knight
             elif moving_piece.get_letter() == 'n':
-                return True
+                # If knight attempts move where they do not move both horizontally and vertically, return false
+                if int(mov_to[1]) - int(mov_from[1]) == 0 or \
+                    self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == 0:
+                    return False
+                # If knight is attempting a move in which it does not move 2 spaces either vertically or horizontally,
+                # return false
+                if (int(mov_to[1]) - int(mov_from[1]) != 2 and int(mov_to[1]) - int(mov_from[1]) != -2) and \
+                        (self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] != 2 and \
+                            self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] != -2):
+                    return False
+                # If knight is attempting a move in which it does not move 1 space either vertically or horizontally,
+                # return false
+                if (int(mov_to[1]) - int(mov_from[1]) != 1 and int(mov_to[1]) - int(mov_from[1]) != -1) and \
+                        (self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] != 1 and \
+                            self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] != -1):
+                     return False
+                # If knight is attempting a move in which it moves 2 spaces both vertically and horizontally,
+                # return false
+                if (int(mov_to[1]) - int(mov_from[1]) == 2 or int(mov_to[1]) - int(mov_from[1]) == -2) and \
+                        (self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == 2 or \
+                            self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == -2):
+                    return False
+                # If knight is attempting a move in which it moves 1 space both vertically and horizontally,
+                # return false
+                if (int(mov_to[1]) - int(mov_from[1]) == 1 or int(mov_to[1]) - int(mov_from[1]) == -1) and \
+                        (self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == 1 or \
+                            self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == -1):
+                    return False
+                # If knight is moving to an empty space
+                if mov_to_space == ' ':
+                    self._white_turn = not self._white_turn
+                    return self.execute_move(mov_from, mov_to, moving_piece, self._board)
+                # If knight is attempting to capture a piece
+                else:
+                    # If knight attempts to capture ally piece
+                    if mov_to_space.get_color() == moving_piece.get_color():
+                        return False
+                    # Move is legal, update accordingly
+                    else:
+                        # Check for win conditions
+                        if mov_to_space.get_letter() == "k":
+                            if moving_piece.get_color() == "white":
+                                self._game_state = "WHITE_WON"
+                            else:
+                                self._game_state = "BLACK_WON"
+                        self._white_turn = not self._white_turn
+                        return self.execute_move(mov_from, mov_to, moving_piece, self._board)
 
             # Check if moving piece is a bishop
             elif moving_piece.get_letter() == 'b':
@@ -371,6 +427,8 @@ class King(ChessPiece):
 
 
 chess_game = ChessVar()
+print(chess_game.get_game_state())
 print(chess_game.get_board())
-print(chess_game.make_move('h3', 'f3'))
+print(chess_game.make_move('b1', 'c3'))
 print(chess_game.get_board())
+print(chess_game.get_game_state())
