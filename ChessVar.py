@@ -171,9 +171,9 @@ class ChessVar:
                 # If the pawn is trying to move exactly one vertical space
                 if int(mov_to[1]) - int(mov_from[1]) == 1 or int(mov_to[1]) - int(mov_from[1]) == -1:
                     # Check if pawn is trying to move backwards based on color
-                    if int(mov_to[1]) - int(mov_from[1]) == -1 and moving_piece.get_color() == 'black':
+                    if int(mov_to[1]) - int(mov_from[1]) == 1 and moving_piece.get_color() == 'black':
                         return False
-                    if int(mov_to[1]) - int(mov_from[1]) == 1 and moving_piece.get_color() == 'white':
+                    if int(mov_to[1]) - int(mov_from[1]) == -1 and moving_piece.get_color() == 'white':
                         return False
                     # If the pawn is not moving horizontally at all
                     if self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == 0:
@@ -622,3 +622,10 @@ class King(ChessPiece):
         self._letter = 'k'
         self._max_hor_move = 1
         self._max_ver_move = 1
+
+## chess_game = ChessVar()
+# print(chess_game.get_board())
+# print(chess_game.make_move('a2', 'a4'))
+# print(chess_game.get_board())
+# print(chess_game.make_move('a7', 'a6'))
+# print(chess_game.get_board())
