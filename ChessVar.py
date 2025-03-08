@@ -237,11 +237,11 @@ class ChessVar:
                     # If the rook is attempting to move forward
                     if int(mov_from[1]) > int(mov_to[1]):
                         first_range = self._num_dictionary[mov_from[1]] + 1
-                        back_or_forward = -1
+                        back_or_forward = 1
                     # If the rook is attempting to move backwards
                     else:
                         first_range = self._num_dictionary[mov_from[1]] - 1
-                        back_or_forward = 1
+                        back_or_forward = -1
                     for index in range(first_range, second_range, back_or_forward):
                         if self._board[index][stable_index] != ' ':
                             return False
@@ -447,11 +447,11 @@ class ChessVar:
                         # If the queen is attempting to move forward
                         if int(mov_from[1]) > int(mov_to[1]):
                             first_range = self._num_dictionary[mov_from[1]] + 1
-                            back_or_forward = -1
+                            back_or_forward = 1
                         # If the queen is attempting to move backwards
                         else:
                             first_range = self._num_dictionary[mov_from[1]] - 1
-                            back_or_forward = 1
+                            back_or_forward = -1
                         for index in range(first_range, second_range, back_or_forward):
                             if self._board[index][stable_index] != ' ':
                                 return False
@@ -623,9 +623,9 @@ class King(ChessPiece):
         self._max_hor_move = 1
         self._max_ver_move = 1
 
-## chess_game = ChessVar()
-# print(chess_game.get_board())
-# print(chess_game.make_move('a2', 'a4'))
-# print(chess_game.get_board())
+chess_game = ChessVar()
+print(chess_game.get_board())
+print(chess_game.make_move('a1', 'a5'))
+print(chess_game.get_board())
 # print(chess_game.make_move('a7', 'a6'))
 # print(chess_game.get_board())
