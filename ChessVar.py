@@ -326,7 +326,7 @@ class ChessVar:
                     ver_movement = 1
                     ver_index = self._num_dictionary[mov_from[1]] + 1
                     # Loop to determine if there are any intermediate pieces of concern
-                    while ver_index > self._num_dictionary[mov_to[1]] + 1:
+                    while ver_index < self._num_dictionary[mov_to[1]] + 1:
                         if self._board[ver_index][hor_index] != ' ':
                             return False
                         hor_index += hor_movement
@@ -336,7 +336,7 @@ class ChessVar:
                     ver_movement = -1
                     ver_index = self._num_dictionary[mov_from[1]] - 1
                     # Loop to determine if there are any intermediate pieces of concern
-                    while ver_index < self._num_dictionary[mov_to[1]] - 1:
+                    while ver_index > self._num_dictionary[mov_to[1]] - 1:
                         if self._board[ver_index][hor_index] != ' ':
                             return False
                         hor_index += hor_movement
@@ -623,10 +623,6 @@ class King(ChessPiece):
         self._max_hor_move = 1
         self._max_ver_move = 1
 
-#game = ChessVar()
-#(game.make_move('d2', 'd4'))
-#print(game.make_move('g7', 'g5'))
-#print(game.make_move('c1', 'g5'))
-#print(game.make_move('e7', 'e6'))
-#print(game.make_move('g5', 'd8'))
-#print(game.get_board())
+game = ChessVar()
+print(game.make_move('c1', 'a3'))
+print(game.get_board())
