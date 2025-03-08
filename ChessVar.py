@@ -43,8 +43,18 @@ class ChessVar:
             'g': 6,
             'h': 7,
         }
+        self._num_dictionary = {
+            '8': 0,
+            '7': 1,
+            '6': 2,
+            '5': 3,
+            '4': 4,
+            '3': 5,
+            '2': 6,
+            '1': 7,
+        }
         self._game_state = "UNFINISHED"
-        self._white_turn = True
+        self._white_turn = False
 
     def get_board(self):
         """
@@ -83,14 +93,15 @@ class ChessVar:
 
         return self._game_state
 
+
     def execute_move(self, from_space, to_space, piece, board):
         """
         This method allows a few lines of code to move pieces and return True to be condensed into a
         single line since it is being written a dozen or so times throughout the program.
         """
 
-        board[int(to_space[1]) - 1][self._letter_dictionary[to_space[0]]] = piece
-        board[int(from_space[1]) - 1][self._letter_dictionary[from_space[0]]] = ' '
+        board[self._num_dictionary[to_space[1]]][self._letter_dictionary[to_space[0]]] = piece
+        board[self._num_dictionary[from_space[1]]][self._letter_dictionary[from_space[0]]] = ' '
         return True
 
 
@@ -102,15 +113,15 @@ class ChessVar:
         otherwise it will return False.
         """
 
-        moving_piece = self._board[int(mov_from[1]) - 1][self._letter_dictionary[mov_from[0]]]
-        mov_to_space = self._board[int(mov_to[1]) - 1][self._letter_dictionary[mov_to[0]]]
+        moving_piece = self._board[self._num_dictionary[mov_from[1]]][self._letter_dictionary[mov_from[0]]]
+        mov_to_space = self._board[self._num_dictionary[mov_to[1]]][self._letter_dictionary[mov_to[0]]]
 
         # Precondition checks for legal moves for any piece
         if self._game_state != 'UNFINISHED':
             return False
-        if int(mov_from[1]) > 8 or int(mov_from[1]) < 1 or mov_from[0] not in self._letter_dictionary:
+        if self._num_dictionary[mov_from[1]] > 7 or self._num_dictionary[mov_from[1]] < 0 or mov_from[0] not in self._letter_dictionary:
             return False
-        if int(mov_to[1]) > 8 or int(mov_to[1]) < 1 or mov_to[0] not in self._letter_dictionary:
+        if self._num_dictionary[mov_to[1]] > 7 or self._num_dictionary[mov_to[1]] < 0 or mov_to[0] not in self._letter_dictionary:
             return False
         if mov_from == mov_to:
             return False
@@ -139,17 +150,17 @@ class ChessVar:
                             mov_to_space != ' ':
                         return False
                     # If the intermediate space is occupied (white), return false
-                    if self._board[int(mov_to[1]) - 2][self._letter_dictionary[mov_to[0]]] != ' ' and \
+                    if self._board[self._num_dictionary[mov_to[1]] - 1][self._letter_dictionary[mov_to[0]]] != ' ' and \
                             moving_piece.get_color() == 'white':
                         return False
                     # If the intermediate space is occupied (black), return false
-                    if self._board[int(mov_to[1])][self._letter_dictionary[mov_to[0]]] != ' ' and \
+                    if self._board[self._num_dictionary[mov_to[1]] + 1][self._letter_dictionary[mov_to[0]]] != ' ' and \
                             moving_piece.get_color() == 'black':
                         return False
                     # Check if pawn is tyring to move backwards based on color
-                    if int(mov_to[1]) - int(mov_from[1]) == 2 and moving_piece.get_color() == 'black':
+                    if int(mov_to[1]) - int(mov_from[1]) == -2 and moving_piece.get_color() == 'black':
                         return False
-                    if int(mov_to[1]) - int(mov_from[1]) == -2 and moving_piece.get_color() == 'white':
+                    if int(mov_to[1]) - int(mov_from[1]) == 2 and moving_piece.get_color() == 'white':
                         return False
                     # Otherwise, pawn is able to move, update board and piece accordingly
                     else:
@@ -160,9 +171,9 @@ class ChessVar:
                 # If the pawn is trying to move exactly one vertical space
                 if int(mov_to[1]) - int(mov_from[1]) == 1 or int(mov_to[1]) - int(mov_from[1]) == -1:
                     # Check if pawn is trying to move backwards based on color
-                    if int(mov_to[1]) - int(mov_from[1]) == 1 and moving_piece.get_color() == 'black':
+                    if int(mov_to[1]) - int(mov_from[1]) == -1 and moving_piece.get_color() == 'black':
                         return False
-                    if int(mov_to[1]) - int(mov_from[1]) == -1 and moving_piece.get_color() == 'white':
+                    if int(mov_to[1]) - int(mov_from[1]) == 1 and moving_piece.get_color() == 'white':
                         return False
                     # If the pawn is not moving horizontally at all
                     if self._letter_dictionary[mov_to[0]] - self._letter_dictionary[mov_from[0]] == 0:
@@ -207,7 +218,7 @@ class ChessVar:
                 elif mov_to[1] == mov_from[1]:
                     # If rook is moving left
                     second_range = self._letter_dictionary[mov_to[0]]
-                    stable_index = int(mov_to[1]) - 1
+                    stable_index = self._num_dictionary[mov_to[1]]
                     if self._letter_dictionary[mov_to[0]] < self._letter_dictionary[mov_from[0]]:
                         first_range = self._letter_dictionary[mov_from[0]] - 1
                         back_or_forward = -1
@@ -221,16 +232,16 @@ class ChessVar:
                             return False
                 # If the rook is attempting vertical movement without horizontal movement
                 else:
-                    second_range = int(mov_to[1]) - 1
+                    second_range = self._num_dictionary[mov_to[1]]
                     stable_index = self._letter_dictionary[mov_to[0]]
                     # If the rook is attempting to move forward
-                    if int(mov_from[1]) < int(mov_to[1]):
-                        first_range = int(mov_from[1])
-                        back_or_forward = 1
+                    if int(mov_from[1]) > int(mov_to[1]):
+                        first_range = self._num_dictionary[mov_from[1]] + 1
+                        back_or_forward = -1
                     # If the rook is attempting to move backwards
                     else:
-                        first_range = int(mov_from[1]) - 2
-                        back_or_forward = -1
+                        first_range = self._num_dictionary[mov_from[1]] - 1
+                        back_or_forward = 1
                     for index in range(first_range, second_range, back_or_forward):
                         if self._board[index][stable_index] != ' ':
                             return False
@@ -311,11 +322,11 @@ class ChessVar:
                     hor_movement = -1
                     hor_index = self._letter_dictionary[mov_from[0]] - 1
                 # If bishop is moving forward
-                if int(mov_to[1]) - int(mov_from[1]) > 0:
+                if int(mov_to[1]) - int(mov_from[1]) < 0:
                     ver_movement = 1
-                    ver_index = int(mov_from[1])
+                    ver_index = self._num_dictionary[mov_from[1]] + 1
                     # Loop to determine if there are any intermediate pieces of concern
-                    while ver_index < int(mov_to[1]) - 1:
+                    while ver_index > self._num_dictionary[mov_to[1]] + 1:
                         if self._board[ver_index][hor_index] != ' ':
                             return False
                         hor_index += hor_movement
@@ -323,9 +334,9 @@ class ChessVar:
                 # If bishop is moving backwards
                 else:
                     ver_movement = -1
-                    ver_index = int(mov_from[1]) - 2
+                    ver_index = self._num_dictionary[mov_from[1]] - 1
                     # Loop to determine if there are any intermediate pieces of concern
-                    while ver_index > int(mov_to[1]) - 1:
+                    while ver_index < self._num_dictionary[mov_to[1]] - 1:
                         if self._board[ver_index][hor_index] != ' ':
                             return False
                         hor_index += hor_movement
@@ -369,26 +380,26 @@ class ChessVar:
                     else:
                         hor_movement = -1
                         hor_index = self._letter_dictionary[mov_from[0]] - 1
-                    # If queen is moving forward
-                    if int(mov_to[1]) - int(mov_from[1]) > 0:
-                        ver_movement = 1
-                        ver_index = int(mov_from[1])
-                        # Loop to determine if there are any intermediate pieces of concern
-                        while ver_index < int(mov_to[1]) - 1:
-                            if self._board[ver_index][hor_index] != ' ':
-                                return False
-                            hor_index += hor_movement
-                            ver_index += ver_movement
-                    # If queen is moving backwards
-                    else:
-                        ver_movement = -1
-                        ver_index = int(mov_from[1]) - 2
-                        # Loop to determine if there are any intermediate pieces of concern
-                        while ver_index > int(mov_to[1]) - 1:
-                            if self._board[ver_index][hor_index] != ' ':
-                                return False
-                            hor_index += hor_movement
-                            ver_index += ver_movement
+                        # If queen is moving forward
+                        if int(mov_to[1]) - int(mov_from[1]) < 0:
+                            ver_movement = -1
+                            ver_index = self._num_dictionary[mov_from[1]] + 1
+                            # Loop to determine if there are any intermediate pieces of concern
+                            while ver_index > int(mov_to[1]) + 1:
+                                if self._board[ver_index][hor_index] != ' ':
+                                    return False
+                                hor_index += hor_movement
+                                ver_index += ver_movement
+                        # If queen is moving backwards
+                        else:
+                            ver_movement = 1
+                            ver_index = self._num_dictionary[mov_from[1]] - 1
+                            # Loop to determine if there are any intermediate pieces of concern
+                            while ver_index < int(mov_to[1]) - 1:
+                                if self._board[ver_index][hor_index] != ' ':
+                                    return False
+                                hor_index += hor_movement
+                                ver_index += ver_movement
                     # If queen is attempting to occupy an empty space, execute move
                     if mov_to_space == ' ':
                         self._white_turn = not self._white_turn
@@ -413,15 +424,15 @@ class ChessVar:
                     # If the queen is attempting to capture a piece of its own color
                     if mov_to_space != ' ' and mov_to_space.get_color() == moving_piece.get_color():
                         return False
-                    # If the queen is attempting horizontal movement without vertical movement
+                        # If the queen is attempting horizontal movement without vertical movement
                     elif mov_to[1] == mov_from[1]:
-                        second_range = self._letter_dictionary[mov_to[0]]
-                        stable_index = int(mov_to[1]) - 1
                         # If queen is moving left
+                        second_range = self._letter_dictionary[mov_to[0]]
+                        stable_index = self._num_dictionary[mov_to[1]]
                         if self._letter_dictionary[mov_to[0]] < self._letter_dictionary[mov_from[0]]:
                             first_range = self._letter_dictionary[mov_from[0]] - 1
                             back_or_forward = -1
-                        # If queen is moving right
+                        # If rook is moving right
                         else:
                             first_range = self._letter_dictionary[mov_from[0]] + 1
                             back_or_forward = 1
@@ -431,16 +442,16 @@ class ChessVar:
                                 return False
                     # If the queen is attempting vertical movement without horizontal movement
                     else:
-                        second_range = int(mov_to[1]) - 1
+                        second_range = self._num_dictionary[mov_to[1]]
                         stable_index = self._letter_dictionary[mov_to[0]]
                         # If the queen is attempting to move forward
-                        if int(mov_from[1]) < int(mov_to[1]):
-                            first_range = int(mov_from[1])
-                            back_or_forward = 1
+                        if int(mov_from[1]) > int(mov_to[1]):
+                            first_range = self._num_dictionary[mov_from[1]] + 1
+                            back_or_forward = -1
                         # If the queen is attempting to move backwards
                         else:
-                            first_range = int(mov_from[1]) - 2
-                            back_or_forward = -1
+                            first_range = self._num_dictionary[mov_from[1]] - 1
+                            back_or_forward = 1
                         for index in range(first_range, second_range, back_or_forward):
                             if self._board[index][stable_index] != ' ':
                                 return False
@@ -611,3 +622,12 @@ class King(ChessPiece):
         self._letter = 'k'
         self._max_hor_move = 1
         self._max_ver_move = 1
+
+game = ChessVar()
+print(game.make_move('d2', 'd4'))
+print(game.make_move('g7', 'g5'))
+print(game.make_move('c1', 'g5'))
+print(game.make_move('e7', 'e6'))
+print(game.make_move('g5', 'd8'))
+print(game.get_board())
+
