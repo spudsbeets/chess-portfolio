@@ -158,9 +158,9 @@ class ChessVar:
                             moving_piece.get_color() == 'black':
                         return False
                     # Check if pawn is tyring to move backwards based on color
-                    if int(mov_to[1]) - int(mov_from[1]) == -2 and moving_piece.get_color() == 'black':
+                    if int(mov_to[1]) - int(mov_from[1]) == 2 and moving_piece.get_color() == 'black':
                         return False
-                    if int(mov_to[1]) - int(mov_from[1]) == 2 and moving_piece.get_color() == 'white':
+                    if int(mov_to[1]) - int(mov_from[1]) == -2 and moving_piece.get_color() == 'white':
                         return False
                     # Otherwise, pawn is able to move, update board and piece accordingly
                     else:
@@ -622,3 +622,9 @@ class King(ChessPiece):
         self._letter = 'k'
         self._max_hor_move = 1
         self._max_ver_move = 1
+
+
+chess_game = ChessVar()
+print(chess_game.get_board())
+print(chess_game.make_move('a2', 'a4'))
+print(chess_game.get_board())
