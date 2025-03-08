@@ -54,7 +54,7 @@ class ChessVar:
             '1': 7,
         }
         self._game_state = "UNFINISHED"
-        self._white_turn = True
+        self._white_turn = False
 
     def get_board(self):
         """
@@ -622,4 +622,9 @@ class King(ChessPiece):
         self._letter = 'k'
         self._max_hor_move = 1
         self._max_ver_move = 1
+
+
+chess_game = ChessVar()
+print(chess_game.make_move('b1', 'c3'))
+print(chess_game.get_board())
 
