@@ -75,7 +75,7 @@ class ChessVar:
             ['', '', '', '', '', '', '', ''],
             ['', '', '', '', '', '', '', '']
             ]
-        curr_row_index = 0
+        curr_row_index = 7
         curr_square_index = 0
         for row in self._board:
             for square in row:
@@ -84,7 +84,7 @@ class ChessVar:
                 else:
                     curr_board[curr_row_index][curr_square_index] = square.set_board_letter()
                 curr_square_index += 1
-            curr_row_index += 1
+            curr_row_index -= 1
             curr_square_index = 0
         return curr_board
 
