@@ -54,7 +54,7 @@ class ChessVar:
             '1': 7,
         }
         self._game_state = "UNFINISHED"
-        self._white_turn = False
+        self._white_turn = True
 
     def get_board(self):
         """
