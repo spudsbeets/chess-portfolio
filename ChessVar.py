@@ -75,7 +75,7 @@ class ChessVar:
             ['', '', '', '', '', '', '', ''],
             ['', '', '', '', '', '', '', '']
             ]
-        curr_row_index = 7
+        curr_row_index = 0
         curr_square_index = 0
         for row in self._board:
             for square in row:
@@ -84,7 +84,7 @@ class ChessVar:
                 else:
                     curr_board[curr_row_index][curr_square_index] = square.set_board_letter()
                 curr_square_index += 1
-            curr_row_index -= 1
+            curr_row_index += 1
             curr_square_index = 0
         return curr_board
 
@@ -523,9 +523,9 @@ class ChessPiece:
         """
 
         if self._color == "white":
-            return self._letter
-        else:
             return self._letter.upper()
+        else:
+            return self._letter
 
     def get_letter(self):
         """This is a getter for a ChessPiece's letter data member."""
@@ -623,9 +623,10 @@ class King(ChessPiece):
         self._max_hor_move = 1
         self._max_ver_move = 1
 
-#chess_game = ChessVar()
-#print(chess_game.get_board())
-#print(chess_game.make_move('a1', 'a5'))
-#print(chess_game.get_board())
-# print(chess_game.make_move('a7', 'a6'))
-# print(chess_game.get_board())
+#game = ChessVar()
+#(game.make_move('d2', 'd4'))
+#print(game.make_move('g7', 'g5'))
+#print(game.make_move('c1', 'g5'))
+#print(game.make_move('e7', 'e6'))
+#print(game.make_move('g5', 'd8'))
+#print(game.get_board())
