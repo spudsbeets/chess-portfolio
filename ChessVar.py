@@ -542,7 +542,6 @@ class ChessPiece:
         self._max_ver_move = val
 
 
-
 class Pawn(ChessPiece):
     """This class allows the user to create a Pawn object, inheriting the ChessPiece class."""
 
