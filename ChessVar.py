@@ -54,7 +54,7 @@ class ChessVar:
             '1': 7,
         }
         self._game_state = "UNFINISHED"
-        self._white_turn = False
+        self._white_turn = True
 
     def get_board(self):
         """
@@ -380,22 +380,22 @@ class ChessVar:
                     else:
                         hor_movement = -1
                         hor_index = self._letter_dictionary[mov_from[0]] - 1
-                        # If queen is moving forward
+                        # If bishop is moving forward
                         if int(mov_to[1]) - int(mov_from[1]) < 0:
-                            ver_movement = -1
+                            ver_movement = 1
                             ver_index = self._num_dictionary[mov_from[1]] + 1
                             # Loop to determine if there are any intermediate pieces of concern
-                            while ver_index > int(mov_to[1]) + 1:
+                            while ver_index > self._num_dictionary[mov_to[1]] + 1:
                                 if self._board[ver_index][hor_index] != ' ':
                                     return False
                                 hor_index += hor_movement
                                 ver_index += ver_movement
-                        # If queen is moving backwards
+                        # If bishop is moving backwards
                         else:
-                            ver_movement = 1
+                            ver_movement = -1
                             ver_index = self._num_dictionary[mov_from[1]] - 1
                             # Loop to determine if there are any intermediate pieces of concern
-                            while ver_index < int(mov_to[1]) - 1:
+                            while ver_index < self._num_dictionary[mov_to[1]] - 1:
                                 if self._board[ver_index][hor_index] != ' ':
                                     return False
                                 hor_index += hor_movement
