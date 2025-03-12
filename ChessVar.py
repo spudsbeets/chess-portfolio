@@ -113,20 +113,19 @@ class ChessVar:
         otherwise it will return False.
         """
 
-        moving_piece = self._board[self._num_dictionary[mov_from[1]]][self._letter_dictionary[mov_from[0]]]
-        mov_to_space = self._board[self._num_dictionary[mov_to[1]]][self._letter_dictionary[mov_to[0]]]
-
-        print(mov_from, mov_to)
-
         # Precondition checks for legal moves for any piece
         if self._game_state != 'UNFINISHED':
             return False
-        if self._num_dictionary[mov_from[1]] > 7 or self._num_dictionary[mov_from[1]] < 0 or mov_from[0] not in self._letter_dictionary:
+        if self._num_dictionary[mov_from[1]] not in self._num_dictionary or mov_from[0] not in self._letter_dictionary:
             return False
-        if self._num_dictionary[mov_to[1]] > 7 or self._num_dictionary[mov_to[1]] < 0 or mov_to[0] not in self._letter_dictionary:
+        if self._num_dictionary[mov_to[1]] not in self._num_dictionary or mov_to[0] not in self._letter_dictionary:
             return False
         if mov_from == mov_to:
             return False
+
+        moving_piece = self._board[self._num_dictionary[mov_from[1]]][self._letter_dictionary[mov_from[0]]]
+        mov_to_space = self._board[self._num_dictionary[mov_to[1]]][self._letter_dictionary[mov_to[0]]]
+
         if moving_piece == ' ':
             return False
         if moving_piece.get_color() == 'white' and not self._white_turn:
@@ -625,7 +624,12 @@ class King(ChessPiece):
         self._max_hor_move = 1
         self._max_ver_move = 1
 
-#game = ChessVar()
-#print(game.make_move('e2', 'e4'))
-#print(game.make_move('e7', 'e5'))
-#print(game.get_board())
+game = ChessVar()
+print(game.make_move('a2', 'a4'))
+print(game.make_move('h7', 'h5'))
+print(game.make_move('a1', 'a5'))
+print(game.make_move('a1', 'a3'))
+print(game.make_move('h8', 'f6'))
+print(game.make_move('h8', 'g6'))
+print(game.make_move('h8', 'g9'))
+print(game.get_board())
