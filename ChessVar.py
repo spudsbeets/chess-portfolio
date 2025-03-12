@@ -116,6 +116,8 @@ class ChessVar:
         moving_piece = self._board[self._num_dictionary[mov_from[1]]][self._letter_dictionary[mov_from[0]]]
         mov_to_space = self._board[self._num_dictionary[mov_to[1]]][self._letter_dictionary[mov_to[0]]]
 
+        print(mov_from, mov_to)
+
         # Precondition checks for legal moves for any piece
         if self._game_state != 'UNFINISHED':
             return False
