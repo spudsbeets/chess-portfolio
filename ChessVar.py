@@ -116,9 +116,9 @@ class ChessVar:
         # Precondition checks for legal moves for any piece
         if self._game_state != 'UNFINISHED':
             return False
-        if self._num_dictionary[mov_from[1]] not in self._num_dictionary or mov_from[0] not in self._letter_dictionary:
+        if mov_from[1] not in self._num_dictionary or mov_from[0] not in self._letter_dictionary:
             return False
-        if self._num_dictionary[mov_to[1]] not in self._num_dictionary or mov_to[0] not in self._letter_dictionary:
+        if mov_to[1] not in self._num_dictionary or mov_to[0] not in self._letter_dictionary:
             return False
         if mov_from == mov_to:
             return False
@@ -623,3 +623,6 @@ class King(ChessPiece):
         self._letter = 'k'
         self._max_hor_move = 1
         self._max_ver_move = 1
+
+chess_game = ChessVar()
+print(chess_game.make_move('a2', 'a4'))
