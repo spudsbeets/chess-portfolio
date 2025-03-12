@@ -625,7 +625,7 @@ class King(ChessPiece):
         self._max_hor_move = 1
         self._max_ver_move = 1
 
-game = ChessVar()
-print(game.make_move('e2', 'e4'))
-print(game.make_move('e7', 'e5'))
-print(game.get_board())
+#game = ChessVar()
+#print(game.make_move('e2', 'e4'))
+#print(game.make_move('e7', 'e5'))
+#print(game.get_board())
