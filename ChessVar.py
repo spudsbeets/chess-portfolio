@@ -152,11 +152,11 @@ class ChessVar:
                             mov_to_space != ' ':
                         return False
                     # If the intermediate space is occupied (white), return false
-                    if self._board[self._num_dictionary[mov_to[1]] - 1][self._letter_dictionary[mov_to[0]]] != ' ' and \
+                    if self._board[self._num_dictionary[mov_to[1]] + 1][self._letter_dictionary[mov_to[0]]] != ' ' and \
                             moving_piece.get_color() == 'white':
                         return False
                     # If the intermediate space is occupied (black), return false
-                    if self._board[self._num_dictionary[mov_to[1]] + 1][self._letter_dictionary[mov_to[0]]] != ' ' and \
+                    if self._board[self._num_dictionary[mov_to[1]] - 1][self._letter_dictionary[mov_to[0]]] != ' ' and \
                             moving_piece.get_color() == 'black':
                         return False
                     # Check if pawn is tyring to move backwards based on color
@@ -624,3 +624,8 @@ class King(ChessPiece):
         self._letter = 'k'
         self._max_hor_move = 1
         self._max_ver_move = 1
+
+game = ChessVar()
+print(game.make_move('e2', 'e4'))
+print(game.make_move('e7', 'e5'))
+print(game.get_board())
